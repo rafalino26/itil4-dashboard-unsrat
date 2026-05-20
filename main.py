@@ -272,11 +272,22 @@ st.markdown("##### Interpretasi Analitik")
 def detail_box(title, content):
     """
     Rendering blok teks naratif untuk interpretasi data.
+    Newline \\n akan dikonversi menjadi <br> agar tampil sebagai baris baru di HTML.
     """
+    if content is None:
+        content = "Data tidak tersedia."
+
+    # Escape sederhana untuk mencegah karakter tertentu merusak HTML
+    content = str(content)
+    content = content.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+    # Konversi newline menjadi line break HTML
+    content = content.replace("\n", "<br>")
+
     html = f"""
     <div style="background-color: #F8F9FA; border-left: 4px solid #dc3545; padding: 12px 16px; border-radius: 4px; margin-bottom: 12px;">
         <span style="font-weight: bold; color: #1E293B;">{title}</span><br>
-        <span style="color: #334155; font-size: 15px;">{content}</span>
+        <span style="color: #334155; font-size: 15px; line-height: 1.7;">{content}</span>
     </div>
     """
     st.markdown(html, unsafe_allow_html=True)
