@@ -1,0 +1,7 @@
+services:
+  dashboard-itil:
+    build: .
+    container_name: dashboard-itil-upatik
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
