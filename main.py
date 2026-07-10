@@ -403,36 +403,56 @@ if len(file_bukti) > 0:
                     else:
                         st.info("Preview gambar belum dicantumkan.")
 
+                    button_key = f"show_docs_{selected_practice}_{label}"
+
+                    if button_key not in st.session_state:
+                        st.session_state[button_key] = False
+
+                    if st.button(
+                        "📂 Lihat Dokumen Pendukung"
+                        if not st.session_state[button_key]
+                        else "📂 Sembunyikan Dokumen Pendukung",
+                        key=f"{button_key}_toggle",
+                    ):
+                        st.session_state[button_key] = not st.session_state[button_key]
+
                     # Tombol download dokumen terkait
-                    if dokumen_list:
-                        for doc_path in dokumen_list:
-                            if os.path.exists(doc_path):
-                                nama_file_asli = os.path.basename(doc_path)
+                    if st.session_state[button_key]:
 
-                                with open(doc_path, "rb") as file:
-                                    file_bytes = file.read()
+                        if dokumen_list:
+                            st.markdown("#### 📄 Dokumen Pendukung")
 
-                                # MIME sederhana berdasarkan ekstensi
-                                if doc_path.lower().endswith(".pdf"):
-                                    mime_type = "application/pdf"
-                                elif doc_path.lower().endswith((".png", ".jpg", ".jpeg")):
-                                    mime_type = "image/png"
+                            for doc_path in dokumen_list:
+
+                                if os.path.exists(doc_path):
+
+                                    nama_file_asli = os.path.basename(doc_path)
+
+                                    with open(doc_path, "rb") as file:
+                                        file_bytes = file.read()
+
+                                    if doc_path.lower().endswith(".pdf"):
+                                        mime_type = "application/pdf"
+                                    elif doc_path.lower().endswith((".png", ".jpg", ".jpeg")):
+                                        mime_type = "image/png"
+                                    else:
+                                        mime_type = "application/octet-stream"
+
+                                    st.download_button(
+                                        label=f"📄 {nama_file_asli}",
+                                        data=file_bytes,
+                                        file_name=nama_file_asli,
+                                        mime=mime_type,
+                                        key=f"download_{selected_practice}_{label}_{nama_file_asli}",
+                                        use_container_width=True,
+                                    )
+
                                 else:
-                                    mime_type = "application/octet-stream"
+                                    st.error(f"⚠️ Dokumen `{doc_path}` tidak ditemukan.")
+                        else:
+                            st.info("Dokumen pendukung belum dicantumkan.")
 
-                                st.download_button(
-                                    label=f"📄 Unduh Dokumen: {nama_file_asli}",
-                                    data=file_bytes,
-                                    file_name=nama_file_asli,
-                                    mime=mime_type,
-                                    key=f"download_{selected_practice}_{label}_{nama_file_asli}"
-                                )
-                            else:
-                                st.error(f"⚠️ Dokumen `{doc_path}` tidak ditemukan.")
-                    else:
-                        st.info("Dokumen pendukung belum dicantumkan.")
-
-                    st.markdown("---")
+                        st.markdown("---")
 
 else:
     inspire_alert(
